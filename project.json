@@ -1,0 +1,25 @@
+{
+  "overview": "Travel Together is a ride-sharing companion app for solo travelers in India. It connects people going on the same route so they can share costs, stay safe, and find company. Features include trip matching, live GPS tracking, custom login, emergency contact sharing, and a vibrant community section.",
+  "features": [
+    "Trip posting with start date and time",
+    "Live GPS location tracking every 15 minutes",
+    "Trip status — Started / Not Started",
+    "Start Trip and Cancel Trip controls",
+    "Emergency contact live tracking link",
+    "Custom username and password login",
+    "Browse and join trips by route and date",
+    "User profiles with ratings and reviews",
+    "Dashboard with document verification",
+    "Homestays, Food Stops, Safety Tips, Community sections"
+  ],
+  "category": "travel",
+  "tags": [
+    "ride-sharing",
+    "travel",
+    "india",
+    "safety",
+    "gps-tracking",
+    "community"
+  ],
+  "last_updated": "2026-04-30T12:55:27.859Z"
+}

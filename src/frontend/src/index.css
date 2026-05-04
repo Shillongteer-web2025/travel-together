@@ -1,0 +1,146 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url("/assets/fonts/BricolageGrotesque.woff2") format("woff2");
+  font-weight: 200 800;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans";
+  src: url("/assets/fonts/PlusJakartaSans.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    --radius: 0.75rem;
+    --background: 0.98 0.005 80;
+    --foreground: 0.18 0.03 50;
+    --card: 1 0 0;
+    --card-foreground: 0.18 0.03 50;
+    --popover: 1 0 0;
+    --popover-foreground: 0.18 0.03 50;
+    --primary: 0.65 0.18 45;
+    --primary-foreground: 1 0 0;
+    --secondary: 0.94 0.04 80;
+    --secondary-foreground: 0.3 0.05 50;
+    --muted: 0.95 0.02 80;
+    --muted-foreground: 0.5 0.04 60;
+    --accent: 0.72 0.14 55;
+    --accent-foreground: 1 0 0;
+    --destructive: 0.55 0.2 25;
+    --destructive-foreground: 1 0 0;
+    --success: 0.6 0.15 130;
+    --success-foreground: 1 0 0;
+    --border: 0.88 0.04 80;
+    --input: 0.88 0.04 80;
+    --ring: 0.65 0.18 45;
+    /* tracking & status */
+    --status-active: 0.65 0.18 45;
+    --status-inactive: 0.88 0.04 80;
+    --update-pulse: 0.72 0.14 55;
+    /* sidebar */
+    --sidebar: 1 0 0;
+    --sidebar-foreground: 0.18 0.03 50;
+    --sidebar-primary: 0.65 0.18 45;
+    --sidebar-primary-foreground: 1 0 0;
+    --sidebar-accent: 0.94 0.04 80;
+    --sidebar-accent-foreground: 0.3 0.05 50;
+    --sidebar-border: 0.88 0.04 80;
+    --sidebar-ring: 0.65 0.18 45;
+    /* chart */
+    --chart-1: 0.65 0.18 45;
+    --chart-2: 0.72 0.14 55;
+    --chart-3: 0.6 0.15 200;
+    --chart-4: 0.7 0.12 150;
+    --chart-5: 0.75 0.1 300;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: "Plus Jakarta Sans", sans-serif;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: "Bricolage Grotesque", sans-serif;
+  }
+}
+
+@layer utilities {
+  /* Status badges */
+  .badge-status-active {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold bg-primary text-primary-foreground;
+  }
+
+  .badge-status-inactive {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-sm font-semibold bg-muted text-muted-foreground;
+  }
+
+  /* Location panel */
+  .location-grid-bg {
+    background-image: linear-gradient(
+        90deg,
+        oklch(var(--muted) / 0.3) 1px,
+        transparent 1px
+      ), linear-gradient(oklch(var(--muted) / 0.3) 1px, transparent 1px);
+    background-size: 2rem 2rem;
+  }
+
+  .coords-display {
+    font-family: "GeistMono", monospace;
+    @apply text-xs tracking-tight text-muted-foreground;
+  }
+
+  /* Pulse animation for live updates */
+  .animate-location-pulse {
+    animation: location-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes location-pulse {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0.8;
+    }
+  }
+
+  /* Smooth transitions */
+  .transition-smooth {
+    @apply transition-all duration-300 ease-in-out;
+  }
+
+  /* Modal overlay */
+  .modal-backdrop {
+    @apply fixed inset-0 bg-black/40 backdrop-blur-sm;
+  }
+
+  /* Action button states */
+  .btn-start-trip {
+    @apply bg-primary text-primary-foreground hover:opacity-90 transition-smooth;
+  }
+
+  .btn-end-trip {
+    @apply bg-destructive text-destructive-foreground hover:opacity-90 transition-smooth;
+  }
+
+  .btn-cancel-trip {
+    @apply bg-secondary text-secondary-foreground hover:opacity-90 transition-smooth;
+  }
+
+  .btn-update-location {
+    @apply bg-accent text-accent-foreground hover:opacity-90 transition-smooth;
+  }
+}

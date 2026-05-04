@@ -1,0 +1,183 @@
+// Version: 1.0.0
+type ApprovalStatus__944573617 = {#approved; #pending; #rejected};
+type Data__791452850<K, V> =
+  {var count : Nat__490723111; kvs : [var ?(K, V)]};
+type ExternalBlob__671167343 = Blob;
+type FoodSuggestion__293579678 =
+  {
+    coordinates : (Float, Float);
+    description : Text;
+    icon : Text;
+    name : Text;
+    rating : Float;
+    route : Text;
+    type_ : {#cafe; #restaurant; #streetFood}
+  };
+type Internal__8484328<K, V> =
+  {children : [var ?Node__46230540<K, V>]; data : Data__791452850<K, V>};
+type Leaf__809889148<K, V> = {data : Data__791452850<K, V>};
+type List__415060402<T> = List__790383201<T>;
+type List__790383201<T> =
+  {
+    var blockIndex : Nat__490723111;
+    var blocks : [var [var ?T]];
+    var elementIndex : Nat__490723111
+  };
+type LocationUpdate__169321045 =
+  {
+    distanceFromStart : Float;
+    lat : Float;
+    lon : Float;
+    timestamp : Timestamp__149031103
+  };
+type Map__158565046<K, V> = Map__297112838<K, V>;
+type Map__297112838<K, V> =
+  {var root : Node__46230540<K, V>; var size : Nat__490723111};
+type Map__605269027<K, V> = Map__158565046<K, V>;
+type Nat__490723111 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__46230540<K, V> =
+  {#internal : Internal__8484328<K, V>; #leaf : Leaf__809889148<K, V>};
+type PaymentPreference__275449150 = {#fixedContribution; #free; #fuelSplit};
+type Profile__340690988 =
+  {
+    bio : Text;
+    name : Text;
+    phone : Text;
+    principal : Principal;
+    profilePhoto : ?ExternalBlob__671167343;
+    upiId : Text;
+    verified : Bool
+  };
+type Review__422344017 =
+  {comment : Text; from : Principal; rating : Nat; to : Principal};
+type Session__71599859 =
+  {
+    createdAt : Timestamp__608627923;
+    expiresAt : Timestamp__608627923;
+    principal : UserId__911210446;
+    token : Text;
+    username : Text
+  };
+type Timestamp__149031103 = Timestamp__301639476;
+type Timestamp__287372837 = Timestamp__301639476;
+type Timestamp__301639476 = Int;
+type Timestamp__608627923 = Timestamp__301639476;
+type TrackingToken__455571778 =
+  {
+    active : Bool;
+    contactEmail : Text;
+    contactName : Text;
+    createdAt : Timestamp__287372837;
+    owner : UserId__108024957;
+    token : Text;
+    tripId : Nat
+  };
+type TripJoinRequest__224506923 =
+  {
+    applicant : UserId__397191695;
+    approved : Bool;
+    id : Nat;
+    message : Text;
+    tripId : Nat
+  };
+type TripStatus__1045153417 = {#Cancelled; #Ended; #NotStarted; #Started};
+type Trip__1026323873 =
+  {
+    amount : ?Nat;
+    description : Text;
+    destination : Text;
+    endedAt : ?Timestamp__149031103;
+    id : Nat;
+    open : Bool;
+    origin : Text;
+    owner : UserId__397191695;
+    payment : PaymentPreference__275449150;
+    seats : Nat;
+    startDate : Timestamp__149031103;
+    startTime : Nat;
+    startedAt : ?Timestamp__149031103;
+    status : TripStatus__1045153417;
+    vehicle : VehicleType__675144068
+  };
+type UserCredentials__896163468 =
+  {
+    createdAt : Timestamp__608627923;
+    name : Text;
+    passwordHash : Text;
+    principal : UserId__911210446;
+    username : Text
+  };
+type UserId__108024957 = UserId__158757552;
+type UserId__158757552 = Principal;
+type UserId__397191695 = UserId__158757552;
+type UserId__911210446 = UserId__158757552;
+type UserRole__1073662873 = {#admin; #guest; #user};
+type VehicleType__675144068 = {#bike; #car; #other : Text; #suv; #van};
+actor {
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__605269027<Principal, UserRole__1073662873>
+    };
+  stable approvalState :
+    {
+      var approvalStatus :
+        Map__605269027<Principal, ApprovalStatus__944573617>
+    };
+  stable authCredentials :
+    {
+      var root : Node__46230540<Text, UserCredentials__896163468>;
+      var size : Nat__490723111
+    };
+  stable authPrincipalIndex :
+    {
+      var root : Node__46230540<UserId__911210446, Text>;
+      var size : Nat__490723111
+    };
+  stable authSessions :
+    {
+      var root : Node__46230540<Text, Session__71599859>;
+      var size : Nat__490723111
+    };
+  stable foodSuggestions :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?FoodSuggestion__293579678]];
+      var elementIndex : Nat__490723111
+    };
+  stable var nextRequestId : Nat;
+  stable var nextTripId : Nat;
+  stable profiles :
+    {
+      var root : Node__46230540<Principal, Profile__340690988>;
+      var size : Nat__490723111
+    };
+  stable reviews :
+    {
+      var blockIndex : Nat__490723111;
+      var blocks : [var [var ?Review__422344017]];
+      var elementIndex : Nat__490723111
+    };
+  stable trackingTokens :
+    {
+      var root : Node__46230540<Text, TrackingToken__455571778>;
+      var size : Nat__490723111
+    };
+  stable tripLocations :
+    {
+      var root :
+        Node__46230540<Nat, List__415060402<LocationUpdate__169321045>>;
+      var size : Nat__490723111
+    };
+  stable tripRequests :
+    {
+      var root : Node__46230540<Nat, TripJoinRequest__224506923>;
+      var size : Nat__490723111
+    };
+  stable trips :
+    {
+      var root : Node__46230540<Nat, Trip__1026323873>;
+      var size : Nat__490723111
+    }
+};

@@ -1,0 +1,272 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type VehicleType = 
+ variant {
+   bike;
+   car;
+   other: text;
+   suv;
+   van;
+ };
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserId = principal;
+type UserApprovalInfo = 
+ record {
+   "principal": principal;
+   status: ApprovalStatus;
+ };
+type TripStatus = 
+ variant {
+   Cancelled;
+   Ended;
+   NotStarted;
+   Started;
+ };
+type TripResult = 
+ variant {
+   err: TripError;
+   ok;
+ };
+type TripMember = 
+ record {
+   profile: Profile;
+   status: ApprovalStatus;
+ };
+type TripJoinRequest = 
+ record {
+   applicant: UserId;
+   approved: bool;
+   id: nat;
+   message: text;
+   tripId: nat;
+ };
+type TripError = 
+ variant {
+   alreadyCancelled;
+   alreadyEnded;
+   alreadyStarted;
+   notStarted;
+   tripNotFound;
+   unauthorized;
+ };
+type Trip = 
+ record {
+   amount: opt nat;
+   description: text;
+   destination: text;
+   endedAt: opt Timestamp;
+   id: nat;
+   open: bool;
+   origin: text;
+   owner: UserId;
+   payment: PaymentPreference;
+   seats: nat;
+   startDate: Timestamp;
+   startTime: nat;
+   startedAt: opt Timestamp;
+   status: TripStatus;
+   vehicle: VehicleType;
+ };
+type TrackingToken = 
+ record {
+   active: bool;
+   contactEmail: text;
+   contactName: text;
+   createdAt: Timestamp;
+   owner: UserId;
+   token: text;
+   tripId: nat;
+ };
+type TrackingResult = 
+ variant {
+   err: TrackingError;
+   ok;
+ };
+type TrackingError = 
+ variant {
+   tokenNotFound;
+   tokenRevoked;
+   tripNotFound;
+   unauthorized;
+ };
+type Timestamp = int;
+type SessionInfo = 
+ record {
+   expiresAt: Timestamp;
+   name: text;
+   "principal": UserId;
+   token: text;
+   username: text;
+ };
+type Review = 
+ record {
+   comment: text;
+   from: principal;
+   rating: nat;
+   to: principal;
+ };
+type RegisterResult = 
+ variant {
+   err: AuthError;
+   ok: SessionInfo;
+ };
+type PublicTripTracking = 
+ record {
+   destination: text;
+   endedAt: opt Timestamp;
+   latestLocation: opt LocationUpdate;
+   locationHistory: vec LocationUpdate;
+   origin: text;
+   ownerName: text;
+   startedAt: opt Timestamp;
+   status: TripStatus;
+   tripId: nat;
+ };
+type PublicTrackingResult = 
+ variant {
+   err: TrackingError;
+   ok: PublicTripTracking;
+ };
+type Profile = 
+ record {
+   bio: text;
+   name: text;
+   phone: text;
+   "principal": principal;
+   profilePhoto: opt ExternalBlob;
+   upiId: text;
+   verified: bool;
+ };
+type PaymentPreference = 
+ variant {
+   fixedContribution;
+   free;
+   fuelSplit;
+ };
+type LoginResult = 
+ variant {
+   err: AuthError;
+   ok: SessionInfo;
+ };
+type LocationUpdate = 
+ record {
+   distanceFromStart: float64;
+   lat: float64;
+   lon: float64;
+   timestamp: Timestamp;
+ };
+type FoodSuggestion = 
+ record {
+   coordinates: record {
+                  float64;
+                  float64;
+                };
+   description: text;
+   icon: text;
+   name: text;
+   rating: float64;
+   route: text;
+   "type": variant {
+             cafe;
+             restaurant;
+             streetFood;
+           };
+ };
+type ExternalBlob = blob;
+type AuthError = 
+ variant {
+   invalidCredentials;
+   sessionExpired;
+   sessionNotFound;
+   userNotFound;
+   usernameAlreadyTaken;
+ };
+type ApprovalStatus = 
+ variant {
+   approved;
+   pending;
+   rejected;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  addProfilePhoto: (photo: ExternalBlob) -> ();
+  adminRegister: ("principal": principal, name: text, bio: text, phone: 
+   text, upiId: text, photo: opt ExternalBlob) -> ();
+  approveTripRequest: (requestId: nat) -> ();
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  cancelTrip: (tripId: nat) -> (TripResult);
+  closeTrip: (tripId: nat) -> (TripResult);
+  createTrip: (origin: text, destination: text, startDate: Timestamp,
+   startTime: nat, seats: nat, payment: PaymentPreference, vehicle:
+   VehicleType, amount: opt nat, description: text) ->
+   (variant {
+      err: text;
+      ok: nat;
+    });
+  endTrip: (tripId: nat) -> (TripResult);
+  generateTrackingLink: (tripId: nat, contactName: text, contactEmail:
+   text) -> (TrackingResult);
+  getAllReviews: () -> (vec Review) query;
+  getAllTripRequests: () -> (vec TripJoinRequest) query;
+  getAllUsers: () -> (vec TripMember) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getFoodSuggestions: () -> (vec FoodSuggestion) query;
+  getOpenTrips: () -> (vec Trip) query;
+  getProfile: (user: principal) -> (Profile) query;
+  getPublicTracking: (token: text) -> (PublicTrackingResult) query;
+  getRouteSuggestions: (route: text) -> (vec FoodSuggestion) query;
+  getSessionUser: (sessionToken: text) -> (opt SessionInfo) query;
+  getTrip: (id: nat) -> (Trip) query;
+  getTripLocations: (tripId: nat) -> (vec LocationUpdate) query;
+  getTripRequests: (tripId: nat) -> (vec TripJoinRequest) query;
+  getTripTrackingTokens: (tripId: nat) -> (vec TrackingToken) query;
+  getTrips: () -> (vec Trip) query;
+  getUserAverageRating: (user: principal) -> (float64) query;
+  getUserReviews: (user: principal) -> (vec Review) query;
+  getUserTripRequests: (user: UserId) -> (vec TripJoinRequest) query;
+  getUserTrips: (user: UserId) -> (vec Trip) query;
+  isCallerAdmin: () -> (bool) query;
+  isCallerApproved: () -> (bool) query;
+  leaveReview: (to: principal, rating: nat, comment: text) -> ();
+  listApprovals: () -> (vec UserApprovalInfo) query;
+  listProfiles: () -> (vec Profile) query;
+  login: (username: text, passwordHash: text) -> (LoginResult);
+  logout: (sessionToken: text) -> ();
+  register: (username: text, name: text, passwordHash: text) ->
+   (RegisterResult);
+  rejectTripRequest: (requestId: nat) -> ();
+  requestApproval: () -> ();
+  requestTrip: (tripId: nat, message: text) -> (nat);
+  revokeTrackingLink: (token: text) -> (TrackingResult);
+  setApproval: (user: principal, status: ApprovalStatus) -> ();
+  startTrip: (tripId: nat) -> (TripResult);
+  updateProfile: (name: text, bio: text, phone: text, upiId: text, photo:
+   opt ExternalBlob) -> ();
+  updateTripLocation: (tripId: nat, lat: float64, lon: float64) ->
+   (TripResult);
+}
